@@ -455,7 +455,7 @@ html.modo-exec #navfix{display:none!important}
     <section class="card" id="evolucao">
       <span class="eyebrow">Evolução</span>
       <h2>A auditoria está surtindo efeito?</h2>
-      <p class="cap">Compara o período do filtro com o período anterior de mesmo tamanho, usando só as auditorias feitas no formulário (desde 23/11), que registram também as OS sem problema. Com o filtro padrão, compara a última semana completa com a anterior. O indicador principal é o % de erro entre as OS auditadas: se cai, a qualidade está melhorando. A cobertura mostra quantas das OS concluídas foram auditadas; se ela muda muito, a comparação perde força.</p>
+      <p class="cap">Compara o período do filtro com o período anterior de mesmo tamanho, usando só as auditorias feitas no formulário (desde 23/11), que registram também as OS sem problema. Com o filtro padrão, compara a última semana completa que já tem pelo menos 15% das OS auditadas com a anterior (semanas recentes ainda estão sendo auditadas). O indicador principal é o % de erro entre as OS auditadas: se cai, a qualidade está melhorando. A cobertura mostra quantas das OS concluídas foram auditadas; se ela muda muito, a comparação perde força.</p>
       <div data-draw="evo-resumo" data-source="evolucao"></div>
       <h3 style="font-size:15px;margin:10px 0 2px">Erro entre as OS auditadas, semana a semana</h3>
       <p class="cap" style="margin:0 0 6px">Semana pela data de conclusão da OS. Semanas com menos de 20 auditorias ficam claras: o número ainda é instável.</p>
@@ -934,7 +934,7 @@ html.modo-exec #navfix{display:none!important}
         return { ini: a, fim: b, auditadas: n, irregulares: irr, criticas: cr, concluidas: conc,
           pct: n ? irr / n : null, crit100: n ? cr / n * 100 : null, cobertura: conc ? n / conc : null }; };
       let a = F.ini, b = F.fim, modo = 'filtro';
-      if (a < ini0) { let s = seg(b); if (addD(s, 6) > b) s = addD(s, -7); a = s; b = addD(s, 6); modo = 'semana'; }
+      if (a < ini0) { let s = seg(b); if (addD(s, 6) > b) s = addD(s, -7); for (let k = 0; k < 4 && addD(s, -7) >= seg(ini0); k++) { const m0 = med(s, addD(s, 6)); if (m0.cobertura != null && m0.cobertura >= 0.15) break; s = addD(s, -7); } a = s; b = addD(s, 6); modo = 'semana'; }
       const len = difD(b, a) + 1; const pa = addD(a, -len), pb = addD(a, -1);
       const atual = med(a, b), ant = med(pa, pb); ant.sem_base = pa < ini0 || ant.auditadas < 20; atual.modo = modo;
       const semanas = []; for (let s = seg(ini0); s <= F.fim; s = addD(s, 7)) { const e = addD(s, 6) > F.fim ? F.fim : addD(s, 6); const m = med(s, e); m.parcial = addD(s, 6) > F.fim; semanas.push(m); }
@@ -1568,7 +1568,7 @@ window.__pager = (function () {
     const A = r.atual, B = r.ant, sb = B.sem_base;
     const per = (x) => dm(x.ini) + ' a ' + dm(x.fim);
     const cab = document.createElement('p'); cab.className = 'cap'; cab.style.margin = '0';
-    cab.textContent = (A.modo === 'semana' ? 'Última semana completa (' : 'Período do filtro (') + per(A) + ') comparado com ' + per(B) + '.';
+    cab.textContent = (A.modo === 'semana' ? 'Última semana completa com pelo menos 15% das OS auditadas (' : 'Período do filtro (') + per(A) + ') comparado com ' + per(B) + '.';
     const fr = document.createElement('div'); fr.className = 'evo-frase';
     if (sb || A.pct == null) { fr.textContent = 'Ainda não há base para comparar: o período anterior (' + per(B) + ') ' + (B.ini < r.ini_forms ? 'começa antes do formulário (' + dm(r.ini_forms) + ').' : 'tem menos de 20 auditorias.') + ' Taxa de erro no período: ' + (A.pct == null ? '—' : pctF(A.pct)) + '.'; }
     else { const d = pp(A.pct, B.pct); const v = Math.abs(d).toLocaleString('pt-BR');
