@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta name="status-dados" content="{&quot;export_arquivo&quot;: &quot;4641-1797325300755.xlsx&quot;, &quot;export_baixado&quot;: &quot;2026-12-15&quot;, &quot;sistema_ate&quot;: &quot;2026-12-14T19:24&quot;, &quot;os_no_export&quot;: 33246, &quot;auditoria_ate&quot;: &quot;2026-12-14&quot;, &quot;forms_arquivo&quot;: &quot;Auditoria de OS – Área Técnica(1-975).xlsx&quot;, &quot;forms_respostas&quot;: 975, &quot;ultimo_lancamento&quot;: &quot;2026-12-14T16:18&quot;}">
+<meta name="conferido-em" content="2026-12-16T07:51:50-03:00">
 <meta name="gerado-em" content="2026-12-15T07:37:29-03:00">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -99,6 +100,7 @@
 .sg .st2-nota{grid-column:1/-1;margin:0;font-size:12.5px;color:#b9acef}
 @media (max-width:640px){.sg .status2{grid-template-columns:1fr}}
 .sg .bar .gerado{font-size:12.5px;color:#fff;background:rgba(255,255,255,.14);border-radius:999px;padding:3px 10px;margin-left:10px;white-space:nowrap}
+.sg .aviso-def.aviso-info{background:light-dark(#eef4ff,#1e2a4a);color:light-dark(#1b3a7a,#c9d8ff);border-color:light-dark(#b9cdf3,#3b5285)}
 .sg .aviso-arq{background:#ffe3e3;color:#7a1010;border-color:#f19999}
 .sg .bar .per{margin-left:auto;font-size:12.5px;color:#b9acef;font-variant-numeric:tabular-nums}
 .sg .hero{max-width:1240px;margin:0 auto;padding:26px 0 0;position:relative;z-index:1;display:flex;flex-direction:column;gap:10px}
@@ -1628,12 +1630,15 @@ window.addEventListener('scroll',mark,{passive:true});mark();})();
 </script>
 <script>
 (function(){
-  var m=document.querySelector('meta[name="gerado-em"]'), v=m&&m.content; if(!v) return;
-  var g=new Date(v); if(isNaN(g)) return;
-  var p=function(n){return String(n).padStart(2,'0')}, txt=p(g.getDate())+'/'+p(g.getMonth()+1)+' às '+p(g.getHours())+':'+p(g.getMinutes());
-  var el=document.getElementById('gerado-em'); if(el) el.textContent='Atualizado em '+txt;
-  var h=(Date.now()-g.getTime())/36e5, dias=Math.floor(h/24), a=document.getElementById('aviso-arq');
-  if(a && h>=24){ a.hidden=false; a.textContent='⚠ Este arquivo foi atualizado em '+txt+' (há '+(dias<=1?'1 dia':dias+' dias')+'). Pode existir uma versão mais nova: abra sempre o arquivo da pasta compartilhada REDE TÉCNICA, não uma cópia salva.'; }
+  var gm=document.querySelector('meta[name="gerado-em"]'), cm=document.querySelector('meta[name="conferido-em"]');
+  var g=new Date(gm&&gm.content||''); if(isNaN(g)) return; var c=new Date(cm&&cm.content||''); if(isNaN(c)||c<g) c=g;
+  var p=function(n){return String(n).padStart(2,'0')}, f=function(d){return p(d.getDate())+'/'+p(d.getMonth()+1)+' às '+p(d.getHours())+':'+p(d.getMinutes())};
+  var conf=(c-g)>6e4, el=document.getElementById('gerado-em');
+  if(el) el.textContent='Atualizado em '+f(g)+(conf?' · conferido em '+f(c):'');
+  var a=document.getElementById('aviso-arq'); if(!a) return;
+  var h=(Date.now()-c.getTime())/36e5, dias=Math.floor(h/24);
+  if(h>=24){ a.hidden=false; a.className='aviso-def aviso-arq'; a.textContent='⚠ A última conferência dos dados foi em '+f(c)+' (há '+(dias<=1?'1 dia':dias+' dias')+'). Pode haver auditorias mais recentes que ainda não entraram no painel. Recarregue a página (F5) para ver a versão mais nova.'; }
+  else if(conf){ a.hidden=false; a.className='aviso-def aviso-info'; a.textContent='ℹ Conferido em '+f(c)+': não há auditorias, ações nem exportação de OS novas desde a última atualização ('+f(g)+'). Os números abaixo continuam válidos.'; }
 })();
 </script>
 </body>
