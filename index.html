@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta name="status-dados" content="{&quot;export_arquivo&quot;: &quot;4688-1797504791457.xlsx&quot;, &quot;export_baixado&quot;: &quot;2026-12-17&quot;, &quot;sistema_ate&quot;: &quot;2026-12-16T18:41&quot;, &quot;os_no_export&quot;: 33649, &quot;auditoria_ate&quot;: &quot;2026-12-14&quot;, &quot;forms_arquivo&quot;: &quot;Auditoria de OS – Área Técnica(1-978).xlsx&quot;, &quot;forms_respostas&quot;: 978, &quot;ultimo_lancamento&quot;: &quot;2026-12-16T15:59&quot;}">
+<meta name="status-dados" content="{&quot;export_arquivo&quot;: &quot;4688-1797504791457.xlsx&quot;, &quot;export_baixado&quot;: &quot;2026-12-17&quot;, &quot;sistema_ate&quot;: &quot;2026-12-16T18:41&quot;, &quot;os_no_export&quot;: 33649, &quot;auditoria_ate&quot;: &quot;2026-12-14&quot;, &quot;forms_arquivo&quot;: &quot;Auditoria de OS – Área Técnica(1-978).xlsx&quot;, &quot;forms_respostas&quot;: 978, &quot;ultimo_lancamento&quot;: &quot;2026-12-16T15:59&quot;, &quot;ultimas_os&quot;: [{&quot;nome&quot;: &quot;Daniele Cristine dos Passos Moura da Silva&quot;, &quot;os&quot;: &quot;OS-2612-2423&quot;, &quot;quando&quot;: &quot;2026-12-16T15:59&quot;, &quot;n&quot;: 978}]}">
 <meta name="conferido-em" content="2026-12-16T07:51:50-03:00">
-<meta name="gerado-em" content="2026-12-17T07:58:05-03:00">
+<meta name="gerado-em" content="2026-12-17T16:38:48-03:00">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Auditoria Técnica Oficial</title>
@@ -90,10 +90,12 @@
 .sg .bar img{height:30px;width:auto;display:block}
 .sg .sep{width:1px;height:20px;background:rgba(255,255,255,.25)}
 .sg .bar .t{font-weight:600;font-size:15px;color:#d8cffb;letter-spacing:.01em}
-.sg .status2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:900px;margin:4px 0 2px}
+.sg .status2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:1240px;margin:4px 0 2px}
 .sg .status2[hidden]{display:none}
 .sg .st2{display:flex;flex-direction:column;gap:2px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-left:5px solid #9be3a7;border-radius:12px;padding:10px 14px;min-width:0}
 .sg .st2.aud{border-left-color:#ffd27a}
+.sg .st2.ult{border-left-color:#9fc3ff}
+.sg .st2-lista{margin:2px 0 0;padding:0;list-style:none;font-size:12.5px;color:#d8cffb}
 .sg .st2-l{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#d8cffb;font-weight:700}
 .sg .st2-v{font-size:19px;font-weight:700;color:#fff;line-height:1.25}
 .sg .st2-s{font-size:12.5px;color:#d8cffb}
@@ -385,6 +387,7 @@ html.modo-exec #navfix{display:none!important}
       <div class="status2" id="status2" hidden>
         <div class="st2"><span class="st2-l">Sistema (exportação do ERP)</span><span class="st2-v" id="st2-sis">—</span><span class="st2-s" id="st2-sis-s"></span></div>
         <div class="st2 aud"><span class="st2-l">Auditoria (formulário)</span><span class="st2-v" id="st2-aud">—</span><span class="st2-s" id="st2-aud-s"></span></div>
+        <div class="st2 ult" id="st2-ult-box" hidden><span class="st2-l">Última OS auditada</span><span class="st2-v" id="st2-ult">—</span><span class="st2-s" id="st2-ult-s"></span><ul class="st2-lista" id="st2-ult-l"></ul></div>
         <p class="st2-nota">O painel calcula até a data da auditoria: OS concluídas depois dela ainda não foram auditadas e não entram nos percentuais.</p>
       </div>
       <p data-read lang="pt-BR">Na seleção atual, <b data-draw="h-pct" data-source="kpis" data-field="pct_irregular" data-row="0">—</b> das OS concluídas tiveram irregularidade na auditoria, e <b data-draw="h-reinc" data-source="kpis" data-field="pct_reincidiram" data-row="0">—</b> dos técnicos notificados voltaram a errar depois do aviso.</p>
@@ -1550,6 +1553,11 @@ window.__pager = (function () {
   var el=function(id){return document.getElementById(id)};
   if(sis){ el('st2-sis').textContent='OS concluídas até '+dm(sis)+' ('+DS[sis.getDay()]+')'; el('st2-sis-s').textContent=(bx?'Exportação de '+dm(bx)+' · ':'')+(st.os_no_export||0).toLocaleString('pt-BR')+' OS concluídas no arquivo'; }
   if(aud){ el('st2-aud').textContent='OS auditadas até '+dm(aud)+' ('+DS[aud.getDay()]+')'; el('st2-aud-s').textContent=(st.forms_respostas||0).toLocaleString('pt-BR')+' auditorias no formulário'+(ul?' · último lançamento em '+dm(ul)+' às '+hm(ul):''); }
+  // 17/12/2026: última OS auditada (geral e por auditor)
+  var U=st.ultimas_os||[]; if(U.length){ var u0=U[0], q0=d(u0.quando);
+    el('st2-ult').textContent=u0.os; el('st2-ult-s').textContent='por '+u0.nome.split(' ')[0]+(q0?' em '+dm(q0)+' às '+hm(q0):'');
+    var L=el('st2-ult-l'); L.replaceChildren(); if(U.length>1){ U.forEach(function(u){ var q=d(u.quando), li=document.createElement('li'); li.textContent=u.nome.split(' ')[0]+': '+u.os+(q?' · '+dm(q)+' às '+hm(q):''); L.append(li); }); }
+    el('st2-ult-box').hidden=false; }
   if(sis||aud) el('status2').hidden=false;
 })();
 </script>
